@@ -16,11 +16,14 @@ import re
 import sys
 from pathlib import Path
 
+# Staff surnames → invented ones. Only a fingerprint of each real name is kept here,
+# so the public repository never contains the names themselves.
 STAFF = {
-    "Ковальчук А.В.": "Петренко А.В.", "Жумабаев Е.К.": "Касымов Е.К.", "Нурланова Д.": "Бекова Д.",
-    "Иванова Т.": "Смирнова Т.", "Сейткали Н.": "Оспанов Н.", "Ахметова А.": "Даулетова А.",
-    "Ахметов Б.": "Даулетов Б.",
+    "e5455ded7090df2e": "Петренко А.В.", "082a660ef320e4c1": "Касымов Е.К.", "dedc7e0ce8b7f295": "Бекова Д.",
+    "4069768cb1363c91": "Смирнова Т.", "a6efb14db77af3d0": "Оспанов Н.", "68a087b723412155": "Даулетова А.",
+    "2bae281a79c498a4": "Даулетов Б.",
 }
+NAME = re.compile(r"[А-ЯЁ][а-яё]+ [А-ЯЁ]\.(?:[А-ЯЁ]\.)?")
 INZH = re.compile(r"(?i)\bkz\s?t\s?(\d(?: ?\d){8})(?!\d)|\bT(\d{9})\b")
 
 
@@ -35,9 +38,7 @@ def anonymize_text(t: str) -> str:
         return "KZT" + fake(d) if len(d) == 9 else mt.group(0)
 
     t = INZH.sub(sub, t)
-    for real, alias in STAFF.items():
-        t = t.replace(real, alias)
-    return t
+    return NAME.sub(lambda mt: STAFF.get(hashlib.sha256(mt.group(0).encode()).hexdigest()[:16], mt.group(0)), t)
 
 
 def main(api: Path) -> None:

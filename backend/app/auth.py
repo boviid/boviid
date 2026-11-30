@@ -40,9 +40,9 @@ class User:
 # (the mentor's example: the zootechnician keeps the register, inseminates and records movements).
 # ``duties`` lists those sections, separated by " · ".
 USERS: dict[str, User] = {u.key: u for u in (
-    User("zootech", "Ахметова А.", "zootech", "Зоотехник",
+    User("zootech", "Даулетова А.", "zootech", "Зоотехник",
          "реестр · осеменение · перемещения · отёлы и телята"),
-    User("vet", "Нурланова Д.", "vet", "Ветврач", "лечение · ветмероприятия и пробы · стоп-лист по молоку"),
+    User("vet", "Бекова Д.", "vet", "Ветврач", "лечение · ветмероприятия и пробы · стоп-лист по молоку"),
     User("operator", "Оператор", "operator", "Оператор", "контрольные дойки · отёлы · перемещения"),
     User("manager", "Руководитель", "manager", "Руководитель", "картина стада · потери · перенос данных"),
 )}

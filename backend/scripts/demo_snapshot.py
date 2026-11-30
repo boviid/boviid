@@ -36,7 +36,7 @@ def main(out: Path) -> None:
     def H(key: str, name: str) -> dict:
         tok = c.post("/api/login", json={"role": key, "surname": name, "password": PASSWORD}).json()["token"]
         return {"Authorization": f"Bearer {tok}"}
-    vet, zoo, op, mgr = H("vet", "Нурланова Д."), H("zootech", "Ахметова А."), H("operator", "Оператор смены"), H("manager", "Руководитель")
+    vet, zoo, op, mgr = H("vet", "Бекова Д."), H("zootech", "Даулетова А."), H("operator", "Оператор смены"), H("manager", "Руководитель")
 
     done = []
     def post(url, body, h):

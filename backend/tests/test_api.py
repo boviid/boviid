@@ -122,8 +122,8 @@ def test_surname_is_a_label_not_a_permission(client):
     # an operator with a surname still cannot write treatments
     r = client.post("/api/animals/1/treatments", json={}, headers={"X-User": "operator", "X-User-Name": quote("Иванов")})
     assert r.status_code in (403, 422)
-    me = client.get("/api/me", headers={"X-User": "vet", "X-User-Name": quote("Иванова")}).json()
-    assert me["name"] == "Иванова" and me["role"] == "vet"
+    me = client.get("/api/me", headers={"X-User": "vet", "X-User-Name": quote("Смирнова")}).json()
+    assert me["name"] == "Смирнова" and me["role"] == "vet"
 
 
 def test_tag_scan_finds_the_cow_despite_a_misread_digit(client):
@@ -162,9 +162,9 @@ def test_medcard_puts_treatments_on_the_body(client):
 
 def test_login_with_password_and_token(client):
     from app import auth
-    assert client.post("/api/login", json={"role": "vet", "surname": "Нурланова", "password": "wrong"}).status_code == 401
+    assert client.post("/api/login", json={"role": "vet", "surname": "Бекова", "password": "wrong"}).status_code == 401
     assert client.post("/api/login", json={"role": "vet", "surname": "", "password": auth.PASSWORD}).status_code == 422
-    r = client.post("/api/login", json={"role": "vet", "surname": "Нурланова", "password": auth.PASSWORD}).json()
+    r = client.post("/api/login", json={"role": "vet", "surname": "Бекова", "password": auth.PASSWORD}).json()
     a = client.get("/api/animals?group=milking_1").json()["items"][0]
     ok = client.post(f"/api/animals/{a['id']}/vet-actions", headers={"Authorization": f"Bearer {r['token']}"},
                      json={"date": "2026-10-20", "action": "Исследование на лейкоз", "result": "negative"})

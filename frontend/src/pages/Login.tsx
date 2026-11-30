@@ -53,7 +53,7 @@ export default function Login() {
             <label className="field">
               Фамилия
               <input className="input" autoFocus autoComplete="family-name" value={surname} maxLength={40}
-                onChange={(e) => setSurname(e.target.value)} placeholder="Например, Ахметова" />
+                onChange={(e) => setSurname(e.target.value)} placeholder="Например, Даулетова" />
             </label>
             <div className="field" role="radiogroup" aria-label="Должность">
               <span style={{ fontSize: 15, fontWeight: 500 }}>Должность</span>
