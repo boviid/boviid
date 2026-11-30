@@ -14,7 +14,6 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createEarTag, type EarTag } from "./earTag";
 import { applyCoat, type Coat, type Life } from "./coat";
-import { moo } from "./moo";
 
 export type StageOptions = {
   modelUrl: string;
@@ -381,7 +380,7 @@ export function createStage(el: HTMLElement, o: StageOptions): Stage | null {
   // ---------- clicks: the tag toggles the close-up; in calibration the ear places the tag ----------
   const ndc = new THREE.Vector2();
   /** Medcard tap: the body site whose place on screen is nearest to the finger — what the user sees,
-   *  not what the near flank happens to cover. Too far from all of them → null (the cow moos). */
+   *  not what the near flank happens to cover. Too far from all of them → null (a tap on the body). */
   const tmp = new THREE.Vector3();
   const siteOnScreen = (px: number, py: number, r: DOMRect): string | null => {
     let best: string | null = null;
@@ -416,8 +415,7 @@ export function createStage(el: HTMLElement, o: StageOptions): Stage | null {
         if (site && markPick) {
           markPick(site); // medcard: the tapped quarter or leg
         } else {
-          // a tap on the animal: it answers (calves in a higher voice)
-          moo(1 / Math.sqrt(o.coat?.scale ?? 1));
+          // a tap on the animal: it nods
           nodUntil = performance.now() / 1000 + 1.6;
         }
       }
@@ -474,7 +472,7 @@ export function createStage(el: HTMLElement, o: StageOptions): Stage | null {
     if (life) {
       // the cow is alive: breathing, head and tail; calmer during the close-up of the tag
       const t = performance.now() / 1000;
-      const goal = o.reducedMotion ? 0 : focused ? 0.12 : t < nodUntil ? 2.2 : 1; // livelier while mooing
+      const goal = o.reducedMotion ? 0 : focused ? 0.12 : t < nodUntil ? 2.2 : 1; // livelier after a tap
       life.amount.value += (goal - life.amount.value) * Math.min(1, dt * 2);
       life.time.value = t;
       if (earTag && tagBase.set) {

@@ -181,7 +181,7 @@ export default function CowStage({ hero = false, word, inv, inzh, latest, breed 
       ) : (
       <div className="stage-ui">
           <p className="stage-note">
-            {state === "model" && "Иллюстрация по данным паспорта: окрас — по породе и ИНЖ, размер — по возрасту, номера на бирке — этого животного. Нажмите на корову — она отзовётся."}
+            {state === "model" && "Иллюстрация по данным паспорта: окрас — по породе и ИНЖ, размер — по возрасту, номера на бирке — этого животного."}
           </p>
           {state === "model" && (
             <div className="stage-ctl">

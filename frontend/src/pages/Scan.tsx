@@ -41,8 +41,13 @@ export default function Scan() {
       setRes(null);
       setPhase({ kind: "idle" });
       setLive(s);
-    } catch {
-      setPhase({ kind: "failed", why: "Браузер не дал камеру в этом окне. Нажмите «Выбрать фото» — на телефоне это тоже откроет камеру — или введите цифры." });
+    } catch (e) {
+      const name = (e as { name?: string }).name;
+      setPhase({ kind: "failed", why:
+        name === "NotAllowedError" ? "Камера запрещена для этого сайта. Разрешите её значком слева от адреса и нажмите «Включить камеру» ещё раз — или выберите фото."
+        : name === "NotFoundError" || name === "OverconstrainedError" ? "Браузер не нашёл камеру. Выберите фото бирки или введите цифры."
+        : name === "NotReadableError" ? "Камера занята другой программой. Закройте её (Zoom, Telegram, другая вкладка) и попробуйте ещё раз — или выберите фото."
+        : "Браузер не дал камеру в этом окне. Нажмите «Выбрать фото» — на телефоне это тоже откроет камеру — или введите цифры." });
     }
   }
   function snap() {

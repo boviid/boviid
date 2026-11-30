@@ -128,13 +128,14 @@ def test_surname_is_a_label_not_a_permission(client):
 
 def test_tag_scan_finds_the_cow_despite_a_misread_digit(client):
     from app.services.tagmatch import tokens
-    a = client.get("/api/animals?q=KZT160114935&status=all").json()["items"][0]
-    assert a["inzh"] == "KZT160114935"
+    a = next(x for x in client.get("/api/animals?q=1261&status=all").json()["items"] if x["inv_no"] == 1261)
+    inzh, d = a["inzh"], a["inzh"][3:]
     # exact read, the way a tag is printed: country prefix, big last digits, full number below
-    r = client.get("/api/animals/by-tag", params={"text": "KZ\n14935\nKZT160114935"}).json()
+    r = client.get("/api/animals/by-tag", params={"text": f"KZ\n{d[-5:]}\n{inzh}"}).json()
     assert r["sure"] and r["items"][0]["id"] == a["id"]
     # one digit worn off and one read as a letter: still the same cow, marked as misread
-    r = client.get("/api/animals/by-tag", params={"text": "KZT 16O1 4935"}).json()
+    worn = d[:2] + "O" + d[3] + " " + d[5:]  # third digit read as a letter, fifth digit lost
+    r = client.get("/api/animals/by-tag", params={"text": f"KZT {worn}"}).json()
     assert r["items"][0]["id"] == a["id"] and r["items"][0]["match"]["misread"] >= 1
     # noise finds nothing rather than a wrong cow
     assert client.get("/api/animals/by-tag", params={"text": "ABC"}).json()["items"] == []

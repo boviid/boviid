@@ -53,8 +53,8 @@ INZH_RE = re.compile(r"^KZT\d{9}$")
 def normalize_inzh(value: object) -> str | None:
     """ИНЖ (ear tag id, RK rules) → ``KZT#########``.
 
-    Seen in the data: ``KZT146509510``, ``T146509510``, ``KZ T1 46509510``,
-    ``kzt146509510``. All carry the same nine digits.
+    Seen in the data: ``KZT123456789``, ``T123456789``, ``KZ T1 23456789``,
+    ``kzt123456789``. All carry the same nine digits.
     """
     if is_blank(value):
         return None

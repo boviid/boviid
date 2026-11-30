@@ -31,6 +31,15 @@ const SpeechRecognition = (window as unknown as { SpeechRecognition?: new () => 
 /** Embedded views (a page inside another site) may forbid the microphone outright; then only typing is offered. */
 const MIC_OK = (document as unknown as { featurePolicy?: { allowsFeature?: (f: string) => boolean } }).featurePolicy?.allowsFeature?.("microphone") !== false;
 
+const SR_ERRORS: Record<string, string> = {
+  "not-allowed": "Микрофон запрещён для этого сайта. Разрешите его значком слева от адреса и нажмите микрофон ещё раз — или напечатайте фразу.",
+  "service-not-allowed": "Микрофон запрещён для этого сайта. Разрешите его значком слева от адреса — или напечатайте фразу.",
+  "audio-capture": "Браузер не нашёл микрофон. Проверьте, что он подключён и не занят другой программой, — или напечатайте фразу.",
+  "network": "Этот браузер не распознаёт речь. Голос работает в Chrome, Edge и Safari; здесь напечатайте фразу — разбор тот же.",
+  "no-speech": "Ничего не услышали. Нажмите микрофон и скажите фразу сразу.",
+  "language-not-supported": "Этот браузер не распознаёт русскую речь. Откройте сайт в Chrome, Edge или Safari — или напечатайте фразу.",
+};
+
 export function VoiceButton({ onSaved }: { onSaved?: () => void }) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
@@ -66,12 +75,17 @@ function VoiceModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
     r.continuous = false;
     r.onresult = (e) => setText(Array.from(e.results).map((x) => x[0].transcript).join(" "));
     r.onend = () => setListening(false);
-    r.onerror = (e) => { setListening(false); setErr(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Это окно браузера не даёт сайту микрофон. Напечатайте фразу или нажмите пример — разбор тот же." : "Не расслышали — повторите или напечатайте"); };
+    r.onerror = (e) => { setListening(false); setErr(SR_ERRORS[e.error] ?? "Не расслышали — повторите или напечатайте."); };
     rec.current = r;
     setErr(null);
     setParsed(null);
     setListening(true);
-    r.start();
+    try {
+      r.start();
+    } catch {
+      setListening(false);
+      setErr(SR_ERRORS.network);
+    }
   };
 
   const doParse = async (t = text) => {
@@ -120,7 +134,9 @@ function VoiceModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
     </>}>
       <p className="muted">{SpeechRecognition && MIC_OK
         ? "Скажите одной фразой: номер животного, что случилось и чем лечили. Можно напечатать."
-        : "Напишите одной фразой: номер животного, что случилось и чем лечили — или нажмите пример. (Микрофон в этом окне браузера недоступен; на сервере фермы фразу можно сказать.)"}</p>
+        : SpeechRecognition
+          ? "Напишите одной фразой: номер животного, что случилось и чем лечили — или нажмите пример. Микрофон в этом окне закрыт: откройте сайт по прямой ссылке, и фразу можно будет сказать."
+          : "Напишите одной фразой: номер животного, что случилось и чем лечили — или нажмите пример. Сказать голосом можно в Chrome, Edge и Safari."}</p>
       <div className="row" style={{ alignItems: "stretch" }}>
         <textarea className="input" rows={2} style={{ flex: "1 1 200px", minWidth: 0, resize: "vertical" }} value={text}
           placeholder="Корова 1914, мастит задняя левая, кобактан три дня"

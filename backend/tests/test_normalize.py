@@ -4,8 +4,8 @@ from app.etl import normalize as n
 
 
 def test_inzh_all_formats_collapse():
-    for raw in ("KZT146509510", "T146509510", "KZ T1 46509510", "kzt146509510"):
-        assert n.normalize_inzh(raw) == "KZT146509510"
+    for raw in ("KZT123456789", "T123456789", "KZ T1 23456789", "kzt123456789"):
+        assert n.normalize_inzh(raw) == "KZT123456789"
     assert n.normalize_inzh(None) is None
     assert n.normalize_inzh("KZT12") is None
 
