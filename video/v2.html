@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>BoviID — ролик v2</title>
+<script src="seq2/rects.js"></script>
+<style>
+@font-face { font-family: "Wix"; src: url(fonts/wix-cyr.woff2) format("woff2"); unicode-range: U+0400-04FF; font-weight: 400 800; }
+@font-face { font-family: "Wix"; src: url(fonts/wix-lat.woff2) format("woff2"); font-weight: 400 800; }
+@font-face { font-family: "Onest"; src: url(fonts/onest-cyr.woff2) format("woff2"); unicode-range: U+0400-04FF; font-weight: 300 800; }
+@font-face { font-family: "Onest"; src: url(fonts/onest-lat.woff2) format("woff2"); font-weight: 300 800; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; font-family: "Onest", sans-serif; }
+#world { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+.d { font-family: "Wix", sans-serif; font-weight: 600; letter-spacing: -0.025em; line-height: .95; }
+.abs { position: absolute; }
+.shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.96) 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,0) 58%); }
+.mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; }
+.mask > span { display: inline-block; will-change: transform; }
+.cap { position: absolute; left: 110px; bottom: 100px; right: 110px; }
+.cap .h { font-family: "Wix"; font-weight: 600; font-size: 112px; letter-spacing: -0.02em; line-height: 1.02; }
+.cap .s { font-size: 48px; color: #e0e0e0; margin-top: 20px; }
+svg.hl { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; overflow: visible; }
+.dim { position: absolute; inset: 0; background: #000; opacity: 0; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#hud { position: absolute; inset: 0; pointer-events: none; font-size: 30px; letter-spacing: .12em; text-transform: uppercase; color: #fff; mix-blend-mode: difference; }
+#hud .tl { position: absolute; left: 110px; top: 54px; }
+#hud .tr { position: absolute; right: 110px; top: 54px; font-variant-numeric: tabular-nums; }
+#prog { position: absolute; left: 110px; right: 110px; bottom: 40px; height: 2px; background: rgba(255,255,255,.25); }
+#prog i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; }
+.cell { position: absolute; font-size: 26px; color: #9a9a9a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tab { position: absolute; border: 3px solid #fff; padding: 14px 26px; font-size: 44px; font-family: "Wix"; font-weight: 600; background: #000; white-space: nowrap; }
+.chip { position: absolute; border: 3px solid #fff; padding: 12px 24px; font-size: 44px; background: #000; white-space: nowrap; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.odo { display: inline-flex; overflow: hidden; height: 1em; line-height: 1; }
+.odo b { display: inline-block; font-weight: inherit; }
+.rowl { position: absolute; left: 110px; width: 1700px; }
+.rowl .bar { position: absolute; left: 0; top: -18px; height: 10px; background: #fff; width: 0; }
+.scanline { position: absolute; height: 4px; background: #fff; box-shadow: 0 0 24px 6px rgba(255,255,255,.7); }
+</style></head>
+<body>
+<div id="world">
+
+<!-- 1 · Excel -->
+<div class="scene" id="s1">
+  <div id="plane" class="abs" style="left:-300px; top:-200px; width:2600px; height:1600px; transform-origin:50% 40%"></div>
+  <div class="abs" style="inset:0; background:radial-gradient(ellipse at 30% 55%, rgba(0,0,0,.96) 0%, rgba(0,0,0,.75) 35%, rgba(0,0,0,.1) 75%)"></div>
+  <div id="tabs"></div>
+  <div class="abs d" style="left:110px; top:380px; font-size:200px" id="t1"></div>
+  <div class="abs" style="left:116px; top:600px; font-size:60px; color:#e0e0e0" id="t1s"></div>
+</div>
+
+<!-- 2 · 82 603 → 2 604 -->
+<div class="scene" id="s2">
+  <div id="lines"></div>
+  <div class="abs d" style="left:100px; top:150px; font-size:320px" id="n1"></div>
+  <div class="abs" style="left:116px; top:480px; font-size:60px; color:#e0e0e0" id="n1s"></div>
+  <div class="abs d" style="left:110px; top:640px; font-size:160px" id="n2"></div>
+  <div class="abs" style="left:116px; top:820px; font-size:54px; color:#e0e0e0" id="n2s"></div>
+</div>
+
+<!-- 3 · passport, live cow -->
+<div class="scene" id="s3">
+  <img class="shot" id="i3">
+  <div id="chips3"></div>
+  <div class="shade"></div>
+  <div class="cap" id="c3"></div>
+</div>
+
+<!-- 4 · medcard -->
+<div class="scene" id="s4">
+  <img class="shot" id="i4">
+  <div class="dim" id="dim4"></div>
+  <svg class="hl" id="h4"></svg>
+  <div class="shade"></div>
+  <div class="cap" id="c4"></div>
+</div>
+
+<!-- 5 · stop-list -->
+<div class="scene" id="s5">
+  <img class="shot" id="i5">
+  <div class="dim" id="dim5"></div>
+  <svg class="hl" id="h5"></svg>
+  <div class="shade"></div>
+  <div class="cap" id="c5"></div>
+</div>
+
+<!-- 6 · tag -->
+<div class="scene" id="s6">
+  <img class="shot" id="i6">
+  <div class="scanline" id="sl6"></div>
+  <div class="dim" id="dim6"></div>
+  <svg class="hl" id="h6"></svg>
+  <div class="shade"></div>
+  <div class="cap" id="c6"></div>
+</div>
+
+<!-- 7 · losses -->
+<div class="scene" id="s7">
+  <div class="abs" style="left:116px; top:130px; font-size:56px; color:#e0e0e0" id="l0"></div>
+  <div class="abs d" style="left:100px; top:200px; font-size:290px; white-space:nowrap" id="lsum"></div>
+  <div id="lrows"></div>
+  <div class="abs" style="left:116px; top:1000px; font-size:36px; color:#b5b5b5" id="lnote"></div>
+</div>
+
+<!-- 8 · end -->
+<div class="scene" id="s8">
+  <div class="abs d" style="left:104px; top:300px; font-size:280px" id="e1"></div>
+  <div class="abs" style="left:116px; top:600px; font-size:72px" id="e2"></div>
+  <div class="abs" style="left:116px; top:720px; font-size:46px; color:#e0e0e0; line-height:1.45" id="e3"></div>
+  <div class="abs" style="left:116px; top:950px; font-size:32px; color:#b5b5b5" id="e4"></div>
+</div>
+
+</div>
+<div id="hud"><div class="tl" id="hl"></div><div class="tr" id="hr"></div><div id="prog"><i id="progi"></i></div></div>
+<div id="flash"></div>
+
+<script>
+const B = 60 / 129.2, DROP = 11.5;
+const SC = [["s1", 0, 5.93, "01 / Excel"], ["s2", 5.93, 11.5, "02 / Перенос"], ["s3", 11.5, 18.93, "03 / Паспорт"], ["s4", 18.93, 28.21, "04 / Медкарта"],
+  ["s5", 28.21, 35.64, "05 / Стоп-лист"], ["s6", 35.64, 43.07, "06 / Бирка"], ["s7", 43.07, 54.21, "07 / Потери"], ["s8", 54.21, 60, "BoviID"]];
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eio = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eo = (x) => 1 - Math.pow(1 - clamp(x), 4);
+const expo = (x) => { x = clamp(x); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const R = window.RECTS || {};
+
+// masked words: each word rises from below its own line
+function words(el, text, cls = "") {
+  el.innerHTML = text.split(" ").map((w) => `<span class="mask"><span class="${cls}">${w}</span></span>`).join(" ");
+  return [...el.querySelectorAll(".mask > span")];
+}
+function reveal(spans, k, step = .07, dur = .45) {
+  spans.forEach((s, i) => { const p = expo((k - i * step) / dur); s.style.transform = `translateY(${(1 - p) * 110}%)`; });
+}
+function cam(img, fx, fy, s, rot = 0) {
+  fx = clamp(fx, 960 / s, 1920 - 960 / s); fy = clamp(fy, 540 / s, 1080 - 540 / s);
+  img.style.transform = `translate(${960 - fx * s}px, ${540 - fy * s}px) scale(${s})`;
+  return (x, y) => [960 - fx * s + x * s, 540 - fy * s + y * s];
+}
+// a frame that draws itself around an exact element rectangle
+function frameRect(svg, map, r, k, pad = 10) {
+  if (!r) { svg.innerHTML = ""; return; }
+  const [x0, y0] = map(r[0] - pad, r[1] - pad), [x1, y1] = map(r[0] + r[2] + pad, r[1] + r[3] + pad);
+  const w = x1 - x0, h = y1 - y0, per = 2 * (w + h), p = expo(k / .55);
+  svg.innerHTML = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-width="4"
+     stroke-dasharray="${per}" stroke-dashoffset="${per * (1 - p)}"/>
+     ${[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" fill="#fff" opacity="${clamp((k - .45) / .2)}"/>`).join("")}`;
+  return [x0, y0, w, h];
+}
+function cutout(dim, box, k) {
+  if (!box) { dim.style.opacity = 0; return; }
+  const [x, y, w, h] = box;
+  dim.style.opacity = .62 * eo(k / .4);
+  dim.style.clipPath = `polygon(0 0, 1920px 0, 1920px 1080px, 0 1080px, 0 ${y}px, ${x}px ${y}px, ${x}px ${y + h}px, ${x + w}px ${y + h}px, ${x + w}px ${y}px, 0 ${y}px)`;
+}
+// recorded sequences are 15 fps: show frame i and blend in frame i+1
+const fname = (dir, i) => `seq2/${dir}/${String(i).padStart(4, "0")}.jpg`;
+function setSeq(img, dir, n, k, waits) {
+  const f = clamp(k * 15, 0, n - 1), i = Math.floor(f), j = Math.min(n - 1, i + 1);
+  let b = img.nextElementSibling;
+  if (!b || !b.classList.contains("blend")) { b = img.cloneNode(); b.removeAttribute("id"); b.classList.add("blend"); img.after(b); }
+  b.style.display = "block"; b.style.opacity = f - i; b.style.transform = img.style.transform;
+  waits.push(setImg(img, fname(dir, i)), setImg(b, fname(dir, j)));
+}
+function noSeq(img) { const b = img.nextElementSibling; if (b && b.classList.contains("blend")) b.style.display = "none"; }
+
+// ---------- static content ----------
+const CELLS = ["12.03.2024", "KZT 160 114 935", "Мастит з/л", "мастит задн. лев.", "1027", "Гроза", "28,4", "Bolero 011HO", "болеро", "т", "б", "Дойное 1", "дойн.1", "03/07/2026", "Кобактан 2,5%", "лактация 0", "ИНЖ?", "1914 Звёздочка", "16.5", "Раздой", "ПП", "з/л", "Gerold", "яловая"];
+const plane = $("plane");
+for (let r = 0; r < 34; r++) for (let c = 0; c < 11; c++) {
+  const d = document.createElement("div"); d.className = "cell"; d.textContent = CELLS[(r * 7 + c * 5) % CELLS.length];
+  d.style.left = (c * 240) + "px"; d.style.top = (r * 48) + "px"; plane.appendChild(d);
+}
+const SHEETS = ["Реестр", "Осеменения", "Отёлы", "Перемещения", "Контрольные дойки", "Ветмероприятия", "Ветжурнал", "Выбытие", "План случки"];
+const TABPOS = [[110, 150], [470, 190], [1010, 140], [1380, 200], [1240, 330], [1290, 780], [880, 860], [420, 900], [1500, 920]];
+const tabs = SHEETS.map((n, i) => { const t = document.createElement("div"); t.className = "tab"; t.textContent = n; $("tabs").appendChild(t); return t; });
+const w1 = words($("t1"), "9 листов Excel"), w1s = words($("t1s"), "так «Якорь-СК» ведёт 1 142 коровы");
+const lines = $("lines"); const LN = [];
+for (let i = 0; i < 26; i++) { const l = document.createElement("div"); l.className = "abs"; l.style.height = "3px"; l.style.background = "#5a5a5a"; lines.appendChild(l); LN.push(l); }
+const w1n = words($("n1s"), "строк, записанных кто как");
+const w2 = words($("n2"), "→ 2 604 паспорта"), w2s = words($("n2s"), "у каждой записи — источник");
+$("c3").innerHTML = `<div class="h"></div><div class="s"></div>`;
+const w3 = words($("c3").children[0], "Паспорт коровы"), w3s = words($("c3").children[1], "вся жизнь коровы на одной странице");
+const CHIPS = ["Родословная", "Отёлы", "Осеменения", "Удои по лактациям", "Лечение", "Источник: лист и строка"];
+const chips = CHIPS.map((n) => { const c = document.createElement("div"); c.className = "chip"; c.textContent = n; $("chips3").appendChild(c); return c; });
+$("c4").innerHTML = `<div class="h"></div><div class="s"></div>`;
+const w4 = words($("c4").children[0], "Медкарта на корове"), w4s = words($("c4").children[1], "мастит третий раз в той же четверти");
+$("c5").innerHTML = `<div class="h"></div><div class="s"></div>`;
+const w5 = words($("c5").children[0], "Молоко — в стоп-лист"), w5s = words($("c5").children[1], "лечение внесено — в танк до 08.12 не попадёт");
+$("c6").innerHTML = `<div class="h"></div><div class="s"></div>`;
+const w6 = words($("c6").children[0], "Фото бирки — корова найдена"), w6s = words($("c6").children[1], "даже если цифры стёрлись");
+const w7 = words($("l0"), "за год стадо потеряло на болезнях");
+const ROWS = [["5,2 млн ₸", "вылитое молоко", 5.2], ["28 млн ₸", "выбраковка, 71 корова", 28], ["16 коров", "лечат по кругу", 0]];
+const rows = ROWS.map(([v, t, n], i) => {
+  const w = document.createElement("div"); w.className = "rowl"; w.style.top = (560 + i * 150) + "px";
+  w.innerHTML = `<div class="bar"></div><span class="d" style="font-size:96px; display:inline-block; width:560px">${v}</span><span style="font-size:56px; color:#e0e0e0">${t}</span>`;
+  $("lrows").appendChild(w); return [w, n];
+});
+const w7n = words($("lnote"), "по журналам самой фермы · в Excel этой цифры нет");
+$("e1").innerHTML = [..."BoviID"].map((c) => `<span class="mask"><span>${c}</span></span>`).join("");
+const e1 = [...$("e1").querySelectorAll(".mask > span")];
+const w8a = words($("e2"), "цифровой паспорт КРС");
+$("e3").innerHTML = `<div></div><div></div>`;
+const w8b = words($("e3").children[0], "паспорт · медкарта · стоп-лист · бирка · потери");
+const w8c = words($("e3").children[1], "4 роли · телефон и компьютер");
+const w8d = words($("e4"), "ТОО «Якорь-СК» · AI Industry Hackathon by SKO Hub");
+
+const fmt = (n) => Math.round(n).toLocaleString("ru-RU");
+const setImg = (img, src) => { if (img.getAttribute("src") !== src) { img.src = src; return img.decode().catch(() => {}); } };
+
+window.seek = async function (t) {
+  const waits = [];
+  // beat pulse after the drop; harder on bar starts
+  let pulse = 1;
+  if (t >= DROP && t < 59) {
+    const since = t - DROP, b = since % B, bar = Math.floor(since / B) % 4 === 0;
+    pulse = 1;
+  }
+  $("world").style.transform = `scale(${pulse})`;
+  // flash + entry punch at every cut
+  let fl = 0;
+  for (const [, a] of SC) if (a > 0 && t >= a && t < a + .2) fl = Math.max(fl, (1 - (t - a) / .2) * (a === DROP ? .8 : .35));
+  if (t > DROP - .9 && t < DROP) fl = Math.max(fl, ((t - (DROP - .9)) / .9) ** 3 * .5);
+  $("flash").style.opacity = fl;
+  $("progi").style.width = (t / 60 * 100) + "%";
+  $("hr").textContent = "00:" + String(Math.floor(t)).padStart(2, "0");
+
+  for (const [id, a, b, label] of SC) {
+    const el = $(id), on = t >= a && t < b;
+    el.style.display = on ? "block" : "none";
+    if (!on) continue;
+    $("hl").textContent = label;
+    const k = t - a, L = b - a;
+    const enter = expo(k / .35);
+    el.style.transform = `scale(${lerp(1.1, 1, enter)})`; el.style.filter = `blur(${(1 - enter) * 10}px)`;
+    if (id === "s1") {
+      plane.style.transform = `perspective(1200px) rotateX(${lerp(58, 50, k / L)}deg) rotateZ(${lerp(-12, -6, k / L)}deg) translateY(${-k * 90}px)`;
+      plane.querySelectorAll(".cell").forEach((c, i) => { c.style.opacity = .7 * eo((k - (i % 37) * .02) / .5); });
+      tabs.forEach((tb, i) => {
+        const at = .45 + i * B * 1, p = expo((k - at) / .22);
+        tb.style.left = TABPOS[i][0] + "px"; tb.style.top = (TABPOS[i][1] + Math.sin(k * 1.3 + i) * 6) + "px";
+        tb.style.opacity = p; tb.style.transform = `scale(${lerp(1.6, 1, p)}) rotate(${lerp(i % 2 ? 8 : -8, 0, p)}deg)`;
+        tb.style.background = k - at > 0 && k - at < .12 ? "#fff" : "#000"; tb.style.color = k - at > 0 && k - at < .12 ? "#000" : "#fff";
+      });
+      reveal(w1, (k - 2.8) / 1, .12, .5); reveal(w1s, (k - 3.6) / 1, .05, .5);
+    }
+    if (id === "s2") {
+      const p = eio(k / 2.6), n = 82603 * p;
+      $("n1").textContent = fmt(n); $("n1").style.filter = `blur(${(1 - p) * 3}px)`;
+      reveal(w1n, (k - .3), .05, .45);
+      LN.forEach((l, i) => {
+        const y = 120 + i * 36, conv = eio((k - 2.9) / 1.4);
+        l.style.left = lerp(1150 + (i * 97) % 300, 1250, conv) + "px"; l.style.top = lerp(y, 520, conv) + "px";
+        l.style.width = lerp(300 + (i * 53) % 400, 560, conv) + "px"; l.style.opacity = lerp(.8, i === 0 ? 1 : 0, clamp((k - 4.1) / .4));
+        l.style.background = conv > .98 ? "#fff" : "#5a5a5a";
+      });
+      reveal(w2, (k - 3.4), .1, .45); reveal(w2s, (k - 3.9), .04, .45);
+      const shake = clamp((k - 4.6) / .9) * 6;
+      el.style.transform += ` translate(${Math.sin(k * 90) * shake}px, ${Math.cos(k * 77) * shake}px)`;
+    }
+    if (id === "s3") {
+      // punch-in on each bar, drifting toward the cow
+      const base = lerp(1.15, 1.45, eio(k / L));
+      const map = cam($("i3"), lerp(700, 520, eio(k / L)), lerp(560, 600, eio(k / L)), base);
+      setSeq($("i3"), "cow", 100, k * .9, waits);
+      chips.forEach((c, i) => {
+        const at = 1.1 + i * B * 2, p = expo((k - at) / .3), out = clamp((k - 5.8) / .3);
+        c.style.left = lerp(1950, 1460 - (i % 2) * 60, p) + "px"; c.style.top = (170 + i * 84) + "px"; c.style.opacity = p * (1 - out);
+      });
+      reveal(w3, (k - .5), .1, .45); reveal(w3s, (k - 1), .03, .45);
+    }
+    if (id === "s4") {
+      let map;
+      if (k < 3.3) {
+        map = cam($("i4"), 960, 540, lerp(1, 1.08, eio(k / 3.3)));
+        setSeq($("i4"), "med", 50, k, waits);
+        $("h4").innerHTML = ""; $("dim4").style.opacity = 0;
+        if (k > 2.2 && R.mark_warn) {
+          const [cx, cy] = map(R.mark_warn[0] + R.mark_warn[2] / 2, R.mark_warn[1] + R.mark_warn[3] / 2), rr = 40 + 60 * ((k - 2.2) % .6) / .6;
+          $("h4").innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="#fff" stroke-width="3" opacity="${1 - ((k - 2.2) % .6) / .6}"/>`;
+        }
+      } else {
+        const q = k - 3.3;
+        noSeq($("i4")); waits.push(setImg($("i4"), "seq2/medsite.jpg"));
+        const w = R.warnbox || [700, 300, 300, 150];
+        const p = eio(q / 1.4), s = lerp(1.08, 2.3, p);
+        map = cam($("i4"), lerp(960, w[0] + w[2] / 2, p), lerp(540, w[1] + w[3] / 2 + 80, p), s);
+        const box = frameRect($("h4"), map, R.warnbox, q - 1.5, 10); cutout($("dim4"), box, q - 1.5);
+      }
+      reveal(w4, (k - .4), .08, .45); reveal(w4s, (k - .9), .03, .45);
+    }
+    if (id === "s5") {
+      let map;
+      if (k < 2.8) {
+        waits.push(setImg($("i5"), "seq2/treatform.jpg"));
+        map = cam($("i5"), 960, 540, lerp(1.02, 1.12, eio(k / 2.8)));
+        $("h5").innerHTML = ""; $("dim5").style.opacity = 0;
+      } else {
+        const q = k - 2.8, s = lerp(1.0, 2.0, eio(q / 1.2));
+        waits.push(setImg($("i5"), "seq2/toast.jpg"));
+        const r = R.stopbanner || [1000, 660, 800, 70];
+        map = cam($("i5"), lerp(960, r[0] + r[2] / 2, eio(q / 1.2)), lerp(540, r[1] + r[3] / 2 + 80, eio(q / 1.2)), s);
+        const box = frameRect($("h5"), map, R.stopbanner, q - 1.25, 8); cutout($("dim5"), box, q - 1.25);
+      }
+      reveal(w5, (k - .4), .07, .45); reveal(w5s, (k - .9), .04, .45);
+    }
+    if (id === "s6") {
+      let map;
+      const sl = $("sl6");
+      if (k < 2.6) {
+        map = cam($("i6"), 960, 540, lerp(1, 1.05, k / 2.6));
+        setSeq($("i6"), "tag", 40, k, waits); $("h6").innerHTML = ""; $("dim6").style.opacity = 0; sl.style.opacity = 0;
+      } else {
+        const q = k - 2.6;
+        noSeq($("i6")); waits.push(setImg($("i6"), "seq2/scan.jpg"));
+        const ph = R.scanphoto || [250, 160, 680, 510], res = R.scanfound;
+        const p = eio(q / 1.2), s = lerp(1, 1.55, p);
+        map = cam($("i6"), lerp(960, 1000, p), lerp(540, 500, p), s);
+        const [px, py] = map(ph[0], ph[1]), [px2, py2] = map(ph[0] + ph[2], ph[1] + ph[3]);
+        const sp = clamp(q / 1.6);
+        sl.style.left = px + "px"; sl.style.width = (px2 - px) + "px"; sl.style.top = lerp(py, py2, (Math.sin(sp * Math.PI * 2 - Math.PI / 2) + 1) / 2) + "px"; sl.style.opacity = q < 1.7 ? 1 : 0;
+        const box = frameRect($("h6"), map, res, q - 1.9, 10); cutout($("dim6"), box, q - 1.9);
+      }
+      reveal(w6, (k - .4), .08, .45); reveal(w6s, (k - .9), .03, .45);
+    }
+    if (id === "s7") {
+      reveal(w7, k, .04, .4);
+      const p = eio((k - .3) / 2.6), v = 33.1 * p;
+      $("lsum").textContent = "≈ " + v.toLocaleString("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " млн ₸";
+      $("lsum").style.transform = `scale(${1 + .05 * Math.exp(-Math.max(0, k - 2.9) / .15) * (k > 2.9 ? 1 : 0)})`; $("lsum").style.transformOrigin = "0 60%";
+      rows.forEach(([w, n], i) => {
+        const at = 3.7 + i * 4 * B, q = expo((k - at) / .35);
+        w.style.opacity = q; w.style.transform = `translateX(${(1 - q) * -120}px)`;
+        w.querySelector(".bar").style.width = (n ? (n / 33.1) * 1700 * eio((k - at - .1) / 1) : 0) + "px";
+      });
+      reveal(w7n, (k - 9.3), .02, .4);
+    }
+    if (id === "s8") {
+      e1.forEach((s, i) => { const p = expo((k - i * B / 2) / .4); s.style.transform = `translateY(${(1 - p) * 110}%)`; });
+      reveal(w8a, (k - 1.2), .06, .45); reveal(w8b, (k - 1.8), .03, .45); reveal(w8c, (k - 2.3), .03, .45); reveal(w8d, (k - 3), .02, .45);
+    }
+  }
+  await Promise.all(waits);
+};
+</script>
+</body></html>

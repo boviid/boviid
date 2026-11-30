@@ -1,0 +1,1 @@
+{"total":1,"items":[{"id":4,"code":"duplicate_row","label":"Повтор строки реестра","severity":"info","message":"Строка 1186 повторяет строку 1185 (пометка «проверить»); записи объединены.","sheet":"Реестр","row":1186,"status":"open","resolution":null,"resolved_by":null,"animal":null,"candidates":[],"record_table":null,"record_id":null}]}
