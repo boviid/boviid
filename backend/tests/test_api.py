@@ -139,7 +139,7 @@ def test_tag_scan_finds_the_cow_despite_a_misread_digit(client):
     assert r["items"][0]["id"] == a["id"] and r["items"][0]["match"]["misread"] >= 1
     # noise finds nothing rather than a wrong cow
     assert client.get("/api/animals/by-tag", params={"text": "ABC"}).json()["items"] == []
-    assert tokens("KZT 160 114 935") == ["160114935"]  # a number printed in groups reads as one
+    assert tokens("KZT 958 790 888") == ["958790888"]  # a number printed in groups reads as one
 
 
 def test_medcard_puts_treatments_on_the_body(client):
